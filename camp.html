@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>CampusCrea · next‑gen student economy</title>
+    <!-- Font Awesome 6 (free) + Google Font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        :root {
+            --bg: #f8fafd;
+            --surface: #ffffff;
+            --primary: #1d4ed8;
+            --primary-light: #dbeafe;
+            --secondary: #7c3aed;
+            --accent: #e07c3c;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border-light: #e2e8f0;
+            --shadow-sm: 0 4px 12px rgba(0,0,0,0.02);
+            --shadow-hover: 0 12px 24px -8px rgba(0,0,0,0.12);
+            --radius-card: 28px;
+            --radius-btn: 40px;
+            --transition: all 0.2s ease;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text-main);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        /* modern scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #eef2f6; }
+        ::-webkit-scrollbar-thumb { background: #b9c7da; border-radius: 20px; }
+
+        /* animations */
+        @keyframes fadeSlide {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulsePoints {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); background: #feedcf; }
+        }
+        .point-blink {
+            animation: pulsePoints 0.3s ease;
+        }
+
+        /* header */
+        .top-bar {
+            background: var(--surface);
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.02);
+            border-bottom: 1px solid var(--border-light);
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            backdrop-filter: blur(8px);
+            background: rgba(255,255,255,0.9);
+        }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .logo {
+            font-weight: 700;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #1e3a8a, #6b21a5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+        .campus-selector {
+            background: #eef2ff;
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .campus-selector:hover { background: #e0e7ff; }
+        .search-bar {
+            background: #f1f5f9;
+            border-radius: 40px;
+            padding: 0.4rem 1rem;
+            display: flex;
+            align-items: center;
+            width: 260px;
+            transition: var(--transition);
+        }
+        .search-bar:focus-within { box-shadow: 0 0 0 3px #bfdbfe; }
+        .search-bar i { color: #64748b; margin-right: 8px; }
+        .search-bar input {
+            border: none;
+            background: transparent;
+            outline: none;
+            width: 100%;
+            font-size: 0.95rem;
+        }
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+        }
+        .points-badge, .wallet-badge {
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+            cursor: default;
+        }
+        .points-badge { background: #fef3c7; color: #b45309; }
+        .wallet-badge { background: #dcfce7; color: #166534; }
+        .avatar-small {
+            width: 40px;
+            height: 40px;
+            background: #cbd5e1;
+            border-radius: 50%;
+            background-image: url('https://i.pravatar.cc/120?u=student1');
+            background-size: cover;
+            border: 2px solid white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        /* main grid */
+        .container {
+            display: grid;
+            grid-template-columns: 280px 1fr 300px;
+            gap: 1.5rem;
+            max-width: 1600px;
+            margin: 1.5rem auto;
+            padding: 0 1.5rem;
+        }
+
+        /* cards */
+        .sidebar-card, .create-post, .post-card {
+            background: var(--surface);
+            border-radius: var(--radius-card);
+            padding: 1.5rem 1.2rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            transition: var(--transition);
+            animation: fadeSlide 0.3s ease;
+        }
+        .sidebar-card:hover, .post-card:hover {
+            box-shadow: var(--shadow-hover);
+            border-color: #cbd5e1;
+        }
+        .card-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            color: var(--text-main);
+        }
+
+        /* left profile */
+        .profile-preview {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .avatar-large {
+            width: 88px;
+            height: 88px;
+            background: #a5b4cb;
+            border-radius: 50%;
+            background-image: url('https://i.pravatar.cc/160?u=alexj');
+            background-size: cover;
+            margin-bottom: 0.75rem;
+            border: 3px solid white;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.05);
+        }
+        .profile-preview h4 { font-size: 1.2rem; font-weight: 600; }
+        .username { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem; }
+        .bio {
+            font-size: 0.9rem;
+            background: #f1f5f9;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            width: 100%;
+        }
+        .points-row {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 1rem;
+            background: #f8fafc;
+            padding: 0.6rem 1rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+        }
+        .register-demo input {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            border-radius: 40px;
+            border: 1px solid var(--border-light);
+            margin-bottom: 0.6rem;
+            font-size: 0.9rem;
+        }
+        .register-demo button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 0.7rem;
+            width: 100%;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .register-demo button:hover { background: #1e3a8a; transform: scale(1.02); }
+
+        /* referral */
+        .referral-link {
+            background: #f1f5f9;
+            border-radius: 40px;
+            padding: 0.5rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            margin: 1rem 0;
+        }
+        .referral-link span {
+            background: white;
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .task-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px dashed #dee4ee;
+        }
+        .task-item button {
+            background: var(--primary);
+            border: none;
+            color: white;
+            padding: 0.2rem 1rem;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .task-item button:hover { background: #1e3a8a; }
+
+        /* trending */
+        .trending-item, .leaderboard-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.5rem 0;
+        }
+        .trending-item i { color: var(--accent); width: 20px; }
+        .leaderboard-item img {
+            width: 28px; height: 28px; border-radius: 50%;
+            background: #b7c2d4;
+        }
+
+        /* feed */
+        .create-post {
+            padding: 1.2rem;
+        }
+        .post-types {
+            display: flex;
+            gap: 0.5rem;
+            margin: 0.8rem 0;
+            flex-wrap: wrap;
+        }
+        .post-type-btn {
+            background: #f1f5f9;
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .post-type-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        .post-input-area {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        .post-input-area input {
+            flex: 1;
+            border: 1px solid var(--border-light);
+            border-radius: 40px;
+            padding: 0.8rem 1.2rem;
+            font-size: 0.95rem;
+            outline: none;
+            transition: 0.2s;
+        }
+        .post-input-area input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px #bfdbfe; }
+        .post-submit {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 0 1.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .post-submit:hover { background: #1e3a8a; }
+
+        /* post card */
+        .post-header {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 0.8rem;
+        }
+        .post-avatar {
+            width: 44px; height: 44px; border-radius: 50%;
+            background-size: cover;
+        }
+        .post-author h4 { font-size: 1rem; font-weight: 600; }
+        .post-author .time { font-size: 0.75rem; color: var(--text-muted); }
+        .post-type-badge {
+            background: #ede9fe;
+            color: #6d28d9;
+            border-radius: 30px;
+            padding: 0.2rem 1rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: auto;
+        }
+        .post-content { margin: 0.8rem 0 1rem; }
+        .post-media-placeholder {
+            background: #eef2f6;
+            border-radius: 24px;
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #4f5d73;
+            margin-bottom: 1rem;
+        }
+        .post-stats {
+            display: flex;
+            gap: 1.2rem;
+            font-size: 0.8rem;
+            color: #5f6c84;
+            margin-bottom: 0.8rem;
+        }
+        .post-actions {
+            display: flex;
+            justify-content: space-around;
+            border-top: 1px solid #edf2f7;
+            padding-top: 0.8rem;
+            flex-wrap: wrap;
+        }
+        .action-btn {
+            background: none;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #4a5a72;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            padding: 0.3rem 0.8rem;
+            border-radius: 30px;
+            transition: 0.2s;
+        }
+        .action-btn:hover { background: #f1f5f9; }
+        .action-btn.liked { color: #db2777; }
+        .action-btn.following { color: var(--primary); }
+
+        /* right sidebar */
+        .job-item {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 0.9rem;
+            margin-bottom: 0.8rem;
+        }
+        .job-title { font-weight: 600; display: flex; justify-content: space-between; }
+        .job-apply {
+            background: #059669;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 0.3rem 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 6px;
+            cursor: pointer;
+        }
+        .commission-note { font-size: 0.65rem; color: #7a879b; }
+        .gift-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+        }
+        .gift-item button {
+            background: #e0e7ff;
+            border: none;
+            padding: 0.2rem 1.2rem;
+            border-radius: 30px;
+            font-weight: 600;
+            color: var(--primary);
+            cursor: pointer;
+        }
+        .competition-card {
+            background: #fef9e7;
+            border-radius: 20px;
+            padding: 0.9rem;
+            margin-bottom: 0.8rem;
+        }
+        .vote-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 0.4rem 1rem;
+            font-weight: 600;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+            cursor: pointer;
+        }
+        .convert-btn {
+            background: #334155;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 0.5rem;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+        }
+        .privacy-note {
+            font-size: 0.7rem;
+            color: #6f7c91;
+            text-align: center;
+            margin: 1.5rem 0 0.5rem;
+        }
+        hr { border: 0.5px solid #e9eef4; margin: 1rem 0; }
+
+        /* mobile responsiveness */
+        @media screen and (max-width: 1024px) {
+            .container {
+                grid-template-columns: 240px 1fr 260px;
+                gap: 1rem;
+                padding: 0 1rem;
+            }
+        }
+        @media screen and (max-width: 768px) {
+            .top-bar {
+                padding: 0.5rem 1rem;
+                flex-wrap: wrap;
+            }
+            .search-bar { display: none; } /* hide on small, could be replaced by icon */
+            .container {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            .left-sidebar, .right-sidebar {
+                order: 0;
+            }
+            .main-content { order: 1; }
+            .right-sidebar { order: 2; }
+            .points-badge, .wallet-badge { padding: 0.2rem 0.8rem; font-size: 0.8rem; }
+        }
+        @media screen and (max-width: 480px) {
+            .post-actions .action-btn span { display: none; } /* hide text on very small, keep icons */
+            .action-btn { padding: 0.3rem; }
+            .logo { font-size: 1.2rem; }
+            .campus-selector { padding: 0.2rem 0.8rem; font-size: 0.8rem; }
+        }
+
+        /* extra polish */
+        .hover-lift {
+            transition: transform 0.15s;
+        }
+        .hover-lift:hover {
+            transform: translateY(-3px);
+        }
+        .badge {
+            background: #f1f5f9;
+            border-radius: 40px;
+            padding: 0.2rem 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <header class="top-bar">
+        <div class="logo-area">
+            <span class="logo">CampusCrea</span>
+            <div class="campus-selector"><i class="fas fa-map-pin"></i> Main <i class="fas fa-chevron-down"></i></div>
+        </div>
+        <div class="search-bar"><i class="fas fa-search"></i><input placeholder="Search creators, topics..."></div>
+        <div class="user-actions">
+            <div class="points-badge" id="pointsDisplay"><i class="fas fa-star"></i> <span id="pointsValue">1250</span> pts</div>
+            <div class="wallet-badge" id="walletDisplay"><i class="fas fa-wallet"></i> $<span id="walletValue">4.50</span></div>
+            <div class="avatar-small" style="background-image: url('https://i.pravatar.cc/120?u=alexj');"></div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- LEFT SIDEBAR -->
+        <aside class="left-sidebar">
+            <!-- profile card -->
+            <div class="sidebar-card profile-preview">
+                <div class="avatar-large" style="background-image: url('https://i.pravatar.cc/160?u=alexj');"></div>
+                <h4>Alex Johnson</h4>
+                <span class="username">@alexj</span>
+                <div class="bio">🎓 senior | fashion & campus life</div>
+                <div class="points-row">
+                    <span><i class="far fa-gem"></i> 1.2k</span>
+                    <span><i class="fas fa-users"></i> 348 followers</span>
+                </div>
+            </div>
+
+            <!-- registration demo -->
+            <div class="sidebar-card register-demo">
+                <div class="card-title"><i class="fas fa-pen-to-square"></i> join the hub</div>
+                <input type="text" placeholder="Username" id="regUser" value="">
+                <input type="email" placeholder="Email" id="regEmail" value="">
+                <button id="registerDemoBtn">Sign up — it's free</button>
+            </div>
+
+            <!-- referral & tasks -->
+            <div class="sidebar-card">
+                <div class="card-title"><i class="fas fa-gift"></i> referral + tasks</div>
+                <div class="referral-link">
+                    <i class="fas fa-link"></i> campus.create/r/alexj
+                    <span onclick="navigator.clipboard?.writeText('campus.create/r/alexj'); alert('Link copied!')">copy</span>
+                </div>
+                <div class="task-item">
+                    <span><i class="fab fa-telegram"></i> Invite a friend</span>
+                    <button class="task-invite">+50 pts</button>
+                </div>
+                <div class="task-item">
+                    <span><i class="fas fa-share-alt"></i> Share a post</span>
+                    <button class="task-share">+20 pts</button>
+                </div>
+                <div class="task-item">
+                    <span><i class="fas fa-comment"></i> Comment 3 times</span>
+                    <button class="task-comment">+15 pts</button>
+                </div>
+            </div>
+
+            <!-- trending & leaderboard -->
+            <div class="sidebar-card">
+                <div class="card-title"><i class="fas fa-fire"></i> trending now</div>
+                <div class="trending-item"><i class="fas fa-hashtag"></i> #SpringFling <span>234 posts</span></div>
+                <div class="trending-item"><i class="fas fa-hashtag"></i> #ExamMemes <span>156</span></div>
+                <div class="trending-item"><i class="fas fa-hashtag"></i> #CampusFashion <span>98</span></div>
+                <hr>
+                <div class="card-title"><i class="fas fa-crown"></i> top students</div>
+                <div class="leaderboard-item"><img src="https://i.pravatar.cc/50?u=2"> @jessica_w <span style="margin-left:auto;">2.4k pts</span></div>
+                <div class="leaderboard-item"><img src="https://i.pravatar.cc/50?u=3"> @mike_t <span style="margin-left:auto;">1.9k</span></div>
+                <div class="leaderboard-item"><img src="https://i.pravatar.cc/50?u=4"> @sashad <span style="margin-left:auto;">1.6k</span></div>
+            </div>
+        </aside>
+
+        <!-- MAIN FEED -->
+        <main class="main-content">
+            <!-- create post -->
+            <div class="create-post">
+                <div class="post-types" id="postTypeContainer">
+                    <span class="post-type-btn active" data-type="photo"><i class="fas fa-camera"></i> Photo</span>
+                    <span class="post-type-btn" data-type="video"><i class="fas fa-video"></i> Video</span>
+                    <span class="post-type-btn" data-type="meme"><i class="fas fa-face-smile"></i> Meme</span>
+                    <span class="post-type-btn" data-type="gossip"><i class="fas fa-comment-dots"></i> Gossip</span>
+                    <span class="post-type-btn" data-type="fashion"><i class="fas fa-shirt"></i> Fashion</span>
+                    <span class="post-type-btn" data-type="talent"><i class="fas fa-music"></i> Talent</span>
+                </div>
+                <div class="post-input-area">
+                    <input type="text" id="newPostText" placeholder="What's happening on campus?">
+                    <button class="post-submit" id="createPostBtn">Post</button>
+                </div>
+            </div>
+
+            <!-- feed posts container -->
+            <div id="feedContainer">
+                <!-- sample post 1 -->
+                <div class="post-card" data-post-id="p1">
+                    <div class="post-header">
+                        <div class="post-avatar" style="background-image: url('https://i.pravatar.cc/60?u=2');"></div>
+                        <div class="post-author">
+                            <h4>Jessica Wright <span class="time">· 2h ago</span></h4>
+                        </div>
+                        <span class="post-type-badge"><i class="fas fa-camera"></i> Photo</span>
+                    </div>
+                    <div class="post-content">🏆 Campus fashion week fit! what do you think? #Fashion</div>
+                    <div class="post-media-placeholder"><i class="fas fa-image"></i> [photo preview]</div>
+                    <div class="post-stats"><span class="like-count">42</span> likes · <span class="comment-count">7</span> comments · <span class="share-count">3</span> shares</div>
+                    <div class="post-actions">
+                        <button class="action-btn like-btn"><i class="far fa-heart"></i> <span>Like</span></button>
+                        <button class="action-btn comment-btn"><i class="far fa-comment"></i> <span>Comment</span></button>
+                        <button class="action-btn share-btn"><i class="fas fa-retweet"></i> <span>Share</span></button>
+                        <button class="action-btn follow-btn"><i class="fas fa-plus-circle"></i> <span>Follow</span></button>
+                        <button class="action-btn gift-post-btn"><i class="fas fa-gift"></i> <span>Gift</span></button>
+                    </div>
+                </div>
+                <!-- sample post 2 -->
+                <div class="post-card" data-post-id="p2">
+                    <div class="post-header">
+                        <div class="post-avatar" style="background-image: url('https://i.pravatar.cc/60?u=7');"></div>
+                        <div class="post-author">
+                            <h4>Mike T. <span class="time">· 5h ago</span></h4>
+                        </div>
+                        <span class="post-type-badge"><i class="fas fa-face-smile"></i> Meme</span>
+                    </div>
+                    <div class="post-content">when the professor says "pop quiz" 🤡 #ExamMemes</div>
+                    <div class="post-media-placeholder"><i class="fas fa-image"></i> [meme image]</div>
+                    <div class="post-stats"><span class="like-count">87</span> likes · <span class="comment-count">12</span> comments · <span class="share-count">9</span> shares</div>
+                    <div class="post-actions">
+                        <button class="action-btn like-btn"><i class="far fa-heart"></i> <span>Like</span></button>
+                        <button class="action-btn comment-btn"><i class="far fa-comment"></i> <span>Comment</span></button>
+                        <button class="action-btn share-btn"><i class="fas fa-retweet"></i> <span>Share</span></button>
+                        <button class="action-btn follow-btn"><i class="fas fa-plus-circle"></i> <span>Follow</span></button>
+                        <button class="action-btn gift-post-btn"><i class="fas fa-gift"></i> <span>Gift</span></button>
+                    </div>
+                </div>
+                <!-- sample post 3 (gossip) -->
+                <div class="post-card" data-post-id="p3">
+                    <div class="post-header">
+                        <div class="post-avatar" style="background-image: url('https://i.pravatar.cc/60?u=12');"></div>
+                        <div class="post-author">
+                            <h4>Alex J. <span class="time">· 1d ago</span></h4>
+                        </div>
+                        <span class="post-type-badge"><i class="fas fa-comment-dots"></i> Gossip</span>
+                    </div>
+                    <div class="post-content">👀 heard the library cafe is opening a new rooftop section ...</div>
+                    <div class="post-stats"><span class="like-count">23</span> likes · <span class="comment-count">4</span> comments · <span class="share-count">1</span> shares</div>
+                    <div class="post-actions">
+                        <button class="action-btn like-btn"><i class="far fa-heart"></i> <span>Like</span></button>
+                        <button class="action-btn comment-btn"><i class="far fa-comment"></i> <span>Comment</span></button>
+                        <button class="action-btn share-btn"><i class="fas fa-retweet"></i> <span>Share</span></button>
+                        <button class="action-btn follow-btn"><i class="fas fa-plus-circle"></i> <span>Follow</span></button>
+                        <button class="action-btn gift-post-btn"><i class="fas fa-gift"></i> <span>Gift</span></button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- RIGHT SIDEBAR -->
+        <aside class="right-sidebar">
+            <!-- micro jobs -->
+            <div class="sidebar-card">
+                <div class="card-title"><i class="fas fa-briefcase"></i> micro jobs · 5% fee</div>
+                <div class="job-item">
+                    <div class="job-title">Tutor (Calculus) <span>$15/hr</span></div>
+                    <div class="commission-note">platform takes $0.75</div>
+                    <button class="job-apply" onclick="alert('Applied to tutoring (demo)')">Apply</button>
+                </div>
+                <div class="job-item">
+                    <div class="job-title">Event photographer <span>$50</span></div>
+                    <div class="commission-note">commission $2.50</div>
+                    <button class="job-apply" onclick="alert('Applied to photo gig')">Apply</button>
+                </div>
+                <div class="job-item">
+                    <div class="job-title">Graphic flyer <span>$30</span></div>
+                    <div class="commission-note">platform $1.50</div>
+                    <button class="job-apply" onclick="alert('Applied')">Apply</button>
+                </div>
+                <button style="background:white; border:1px solid var(--primary); border-radius:40px; padding:8px; width:100%; margin-top:8px;" onclick="alert('Post a job (demo)')"><i class="fas fa-plus"></i> Post a job</button>
+            </div>
+
+            <!-- digital gifting -->
+            <div class="sidebar-card">
+                <div class="card-title"><i class="fas fa-gift"></i> send a gift</div>
+                <div class="gift-item"><span><i class="fas fa-rose" style="color:#d44e6c;"></i> Rose</span> <button class="giftStoreBtn" data-cost="5">5 pts</button></div>
+                <div class="gift-item"><span><i class="fas fa-candy-cane"></i> Chocolate</span> <button class="giftStoreBtn" data-cost="10">10 pts</button></div>
+                <div class="gift-item"><span><i class="fas fa-crown" style="color:#f7b731;"></i> Crown</span> <button class="giftStoreBtn" data-cost="25">25 pts</button></div>
+                <div class="gift-item"><span><i class="fas fa-film"></i> Shoutout</span> <button class="giftStoreBtn" data-cost="15">15 pts</button></div>
+            </div>
+
+            <!-- competitions -->
+            <div class="sidebar-card">
+                <div class="card-title"><i class="fas fa-trophy"></i> campus comps</div>
+                <div class="competition-card">
+                    <strong>👔 Most Stylish Student</strong> <br> <span style="font-size:0.8rem;">vote with 10 pts</span>
+                    <button class="vote-btn" id="voteStylishBtn">Vote (10 pts)</button>
+                </div>
+                <div class="competition-card">
+                    <strong>💃 Best Campus Dancer</strong> <br> <span style="font-size:0.8rem;">vote with 1 rose</span>
+                    <button class="vote-btn" id="voteDancerBtn">Vote with rose</button>
+                </div>
+            </div>
+
+            <!-- points conversion & partnerships -->
+            <div class="sidebar-card">
+                <div class="card-title"><i class="fas fa-exchange-alt"></i> points → wallet</div>
+                <p style="font-size:0.9rem;">100 pts = $1.00</p>
+                <button class="convert-btn" id="convertBtn">Convert 100 pts</button>
+                <hr>
+                <div class="card-title"><i class="fas fa-store"></i> campus deals</div>
+                <div style="background:#eef2ff; border-radius:16px; padding:0.8rem; display:flex; align-items:center; gap:10px;">
+                    <i class="fas fa-mug-hot" style="font-size:1.5rem;"></i> <span style="flex:1;">Campus cafe · 10% off</span>
+                    <button onclick="alert('partner coupon demo')" style="background:var(--primary); color:white; border:none; border-radius:30px; padding:4px 12px;">grab</button>
+                </div>
+            </div>
+            <div class="privacy-note"><i class="fas fa-lock"></i> your data is private · transparent rewards · no pyramid schemes</div>
+        </aside>
+    </div>
+
+    <script>
+        (function() {
+            // state
+            let points = 1250;
+            let wallet = 4.50;
+
+            const pointsSpan = document.getElementById('pointsValue');
+            const walletSpan = document.getElementById('walletValue');
+            const feed = document.getElementById('feedContainer');
+            const createBtn = document.getElementById('createPostBtn');
+            const newPostText = document.getElementById('newPostText');
+
+            function animatePoints() {
+                const badge = document.getElementById('pointsDisplay');
+                badge.classList.add('point-blink');
+                setTimeout(() => badge.classList.remove('point-blink'), 300);
+            }
+            function updateUI() {
+                pointsSpan.innerText = points;
+                walletSpan.innerText = wallet.toFixed(2);
+            }
+
+            // event listener for all interactive buttons
+            document.addEventListener('click', function(e) {
+                const btn = e.target.closest('button');
+                if (!btn) return;
+
+                // Like
+                if (btn.classList.contains('like-btn')) {
+                    e.preventDefault();
+                    if (btn.classList.contains('liked')) return;
+                    const post = btn.closest('.post-card');
+                    if (post) {
+                        const likeSpan = post.querySelector('.like-count');
+                        likeSpan.innerText = parseInt(likeSpan.innerText) + 1;
+                        btn.classList.add('liked');
+                        btn.innerHTML = '<i class="fas fa-heart"></i> <span>Liked</span>';
+                        points += 1;
+                        updateUI(); animatePoints();
+                    }
+                }
+                // Follow toggle
+                else if (btn.classList.contains('follow-btn')) {
+                    e.preventDefault();
+                    if (btn.classList.contains('following')) {
+                        btn.classList.remove('following');
+                        btn.innerHTML = '<i class="fas fa-plus-circle"></i> <span>Follow</span>';
+                    } else {
+                        btn.classList.add('following');
+                        btn.innerHTML = '<i class="fas fa-check-circle"></i> <span>Following</span>';
+                    }
+                }
+                // Comment
+                else if (btn.classList.contains('comment-btn')) {
+                    e.preventDefault();
+                    const post = btn.closest('.post-card');
+                    if (post) {
+                        const commentSpan = post.querySelector('.comment-count');
+                        commentSpan.innerText = parseInt(commentSpan.innerText) + 1;
+                        points += 2;
+                        updateUI(); animatePoints();
+                        alert('💬 Comment added (demo) +2 pts');
+                    }
+                }
+                // Share
+                else if (btn.classList.contains('share-btn')) {
+                    e.preventDefault();
+                    const post = btn.closest('.post-card');
+                    if (post) {
+                        const shareSpan = post.querySelector('.share-count');
+                        shareSpan.innerText = parseInt(shareSpan.innerText) + 1;
+                        points += 5;
+                        updateUI(); animatePoints();
+                        alert('Shared! +5 pts');
+                    }
+                }
+                // Gift on post
+                else if (btn.classList.contains('gift-post-btn')) {
+                    e.preventDefault();
+                    if (points >= 8) {
+                        points -= 8;
+                        updateUI(); animatePoints();
+                        alert('🎁 Gift sent to creator (platform fee 5% applied)');
+                    } else { alert('Not enough points'); }
+                }
+                // referral tasks
+                else if (btn.classList.contains('task-invite')) {
+                    points += 50; updateUI(); animatePoints(); alert('Invited! +50 pts');
+                }
+                else if (btn.classList.contains('task-share')) {
+                    points += 20; updateUI(); animatePoints(); alert('Share task +20 pts');
+                }
+                else if (btn.classList.contains('task-comment')) {
+                    points += 15; updateUI(); animatePoints(); alert('Comment task +15 pts');
+                }
+                // gift store
+                else if (btn.classList.contains('giftStoreBtn')) {
+                    const cost = parseInt(btn.getAttribute('data-cost'));
+                    if (points >= cost) {
+                        points -= cost;
+                        updateUI(); animatePoints();
+                        alert(`Gift sent · platform fee ${Math.ceil(cost*0.05)} pts`);
+                    } else { alert('Not enough points'); }
+                }
+                // competitions
+                else if (btn.id === 'voteStylishBtn') {
+                    if (points >= 10) { points -= 10; updateUI(); animatePoints(); alert('Voted in Most Stylish!'); }
+                    else { alert('Need 10 pts'); }
+                }
+                else if (btn.id === 'voteDancerBtn') {
+                    if (points >= 8) { points -= 8; updateUI(); animatePoints(); alert('Voted with rose in dancer comp!'); }
+                    else { alert('Need at least 8 pts for a rose'); }
+                }
+                // convert
+                else if (btn.id === 'convertBtn') {
+                    if (points >= 100) {
+                        points -= 100;
+                        wallet += 1.0;
+                        updateUI(); animatePoints();
+                        alert('Converted 100 pts → $1.00');
+                    } else { alert('Need 100 pts'); }
+                }
+                // register demo
+                else if (btn.id === 'registerDemoBtn') {
+                    const user = document.getElementById('regUser').value.trim();
+                    if (!user) { alert('Enter a username'); return; }
+                    points += 100; wallet += 2.0; updateUI(); animatePoints();
+                    alert(`🎉 Welcome ${user}! You received 100 pts and $2.00`);
+                }
+            });
+
+            // create post
+            createBtn.addEventListener('click', function() {
+                const text = newPostText.value.trim();
+                if (!text) return alert('Write something');
+                const activeType = document.querySelector('.post-type-btn.active');
+                const type = activeType ? activeType.getAttribute('data-type') : 'photo';
+                const typeIconMap = { photo:'fa-camera', video:'fa-video', meme:'fa-face-smile', gossip:'fa-comment-dots', fashion:'fa-shirt', talent:'fa-music' };
+                const icon = typeIconMap[type] || 'fa-camera';
+                const newCard = document.createElement('div');
+                newCard.className = 'post-card';
+                newCard.innerHTML = `
+                    <div class="post-header">
+                        <div class="post-avatar" style="background-image: url('https://i.pravatar.cc/60?u=alexj');"></div>
+                        <div class="post-author"><h4>Alex J. <span class="time">· just now</span></h4></div>
+                        <span class="post-type-badge"><i class="fas ${icon}"></i> ${type.charAt(0).toUpperCase()+type.slice(1)}</span>
+                    </div>
+                    <div class="post-content">${text}</div>
+                    <div class="post-media-placeholder"><i class="fas ${icon}"></i> [${type} preview]</div>
+                    <div class="post-stats"><span class="like-count">0</span> likes · <span class="comment-count">0</span> comments · <span class="share-count">0</span> shares</div>
+                    <div class="post-actions">
+                        <button class="action-btn like-btn"><i class="far fa-heart"></i> <span>Like</span></button>
+                        <button class="action-btn comment-btn"><i class="far fa-comment"></i> <span>Comment</span></button>
+                        <button class="action-btn share-btn"><i class="fas fa-retweet"></i> <span>Share</span></button>
+                        <button class="action-btn follow-btn"><i class="fas fa-plus-circle"></i> <span>Follow</span></button>
+                        <button class="action-btn gift-post-btn"><i class="fas fa-gift"></i> <span>Gift</span></button>
+                    </div>
+                `;
+                feed.prepend(newCard);
+                newPostText.value = '';
+                points += 5; updateUI(); animatePoints();
+                alert('Post published! +5 creator points');
+            });
+
+            // post type selector
+            document.querySelectorAll('.post-type-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.post-type-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+
+            updateUI();
+        })();
+    </script>
+</body>
+</html>
